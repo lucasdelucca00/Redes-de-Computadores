@@ -1,0 +1,402 @@
+#Habilitar IPv6 em switches
+enable
+configure terminal
+sdm prefer dual-ipv4-and-ipv6 default
+end
+write
+reload
+
+======================
+# Configuração Switch sw-pb-ldl
+enable
+configure terminal
+hostname sw-pb-ldl
+ip default-gateway 200.136.17.1
+
+interface vlan 1
+ip address 200.136.17.2 255.255.255.192
+ipv6 address 2001:DB8:CAFE:1700::2/64
+no shutdown
+end
+write
+
+========================
+
+# Configuração sw-fb-ldl
+enable
+configure terminal
+hostname sw-fb-ldl
+ip default-gateway 200.136.17.65
+
+interface vlan 1
+ip address 200.136.17.66 255.255.255.224
+ipv6 address 2001:DB8:CAFE:1701::2/64
+no shutdown
+end
+write
+
+========================
+
+# Configuração sw-dv-ldl
+enable
+configure terminal
+hostname sw-dv-ldl
+ip default-gateway 200.136.17.97
+
+interface vlan 1
+ip address 200.136.17.98 255.255.255.224
+ipv6 address 2001:DB8:CAFE:1702::2/64
+no shutdown
+end
+write
+
+========================
+
+# Configuração Roteador Pato Branco
+enable
+configure terminal
+hostname r-pb-ldl
+ipv6 unicast-routing
+ip route 200.136.17.64 255.255.255.224 200.136.17.226
+ip route 200.136.17.96 255.255.255.224 200.136.17.237
+ip route 200.136.17.228 255.255.255.252 200.136.17.226
+ip route 200.136.17.234 255.255.255.255 200.136.17.237
+ip route 200.136.17.240 255.255.255.252 200.136.17.237
+
+ipv6 route 2001:DB8:CAFE:1701::/64 2001:DB8:CAFE:17F0::2 
+ipv6 route 2001:DB8:CAFE:1702::/64 2001:DB8:CAFE:17F0::2
+ipv6 route 2001:DB8:CAFE:17F2::/112 2001:DB8:CAFE:17F0::2
+ipv6 route 2001:DB8:CAFE:17F3::/112 2001:DB8:CAFE:17F0::2
+ipv6 route 2001:DB8:CAFE:17F4::/112 2001:DB8:CAFE:17F0::2
+ipv6 route 2001:DB8:CAFE:1702::/64 2001:DB8:CAFE:17F1::2
+
+interface fa0/0
+description LAN Pato Branco
+ip address 200.136.17.1 255.255.255.192
+ipv6 address 2001:DB8:CAFE:1700::1/64
+ipv6 address FE80::1 link-local
+no shutdown
+
+interface s0/0/0
+description Enlace PB-VIT (DCE)
+ip address 200.136.17.225 255.255.255.252
+ipv6 address 2001:DB8:CAFE:17F0::1/112
+clock rate 56000
+no shutdown
+
+interface s0/0/1
+description Enlace PB-ITA
+ip address 200.136.17.238 255.255.255.252
+ipv6 address 2001:DB8:CAFE:17F1::1/112
+no shutdown
+end
+write
+
+========================
+
+# Configuração Roteador Francisco Beltrão
+enable
+configure terminal
+hostname r-fb-ldl
+ipv6 unicast-routing
+no ip route 200.136.17.224 255.255.255.252 200.136.17.230
+ip route 200.136.17.224 255.255.255.252 200.136.17.229
+ip route 200.136.17.0 255.255.255.192 200.136.17.229
+ip route 200.136.17.96 255.255.255.224 200.136.17.234
+//
+ip route 200.136.17.1 255.255.255.255 200.136.17.229
+ip route 200.136.17.97 255.255.255.255 200.136.17.234
+ip route 200.136.17.236 255.255.255.252 200.136.17.234
+ip route 200.136.17.237 255.255.255.255 200.136.17.234
+ip route 200.136.17.241 255.255.255.255 200.136.17.234
+ip route 200.136.17.242 255.255.255.255 200.136.17.234
+
+//
+ipv6 route 2001:DB8:CAFE:1700::/64 2001:DB8:CAFE:17F2::2
+ipv6 route 2001:DB8:CAFE:1700::/64 2001:DB8:CAFE:17F3::2
+ipv6 route 2001:DB8:CAFE:1702::/64 2001:DB8:CAFE:17F3::2
+ipv6 route 2001:DB8:CAFE:17F0::/112 2001:DB8:CAFE:17F3::2
+ipv6 route 2001:DB8:CAFE:17F1::/112 2001:DB8:CAFE:17F3::2
+ipv6 route 2001:DB8:CAFE:17F3::/112 2001:DB8:CAFE:17F3::2
+ipv6 route 2001:DB8:CAFE:17F4::/112 2001:DB8:CAFE:17F3::2
+
+interface fa0/0
+description LAN Francisco Beltrão
+ip address 200.136.17.65 255.255.255.224
+ipv6 address 2001:DB8:CAFE:1701::1/64
+ipv6 address FE80::1 link-local
+no shutdown
+
+interface s0/0/0
+description Enlace FB–ITA
+ip address 200.136.17.233 255.255.255.252
+ipv6 address 2001:DB8:CAFE:17F3::1/112
+no shutdown
+
+interface s0/0/1
+description Enlace FB–VIT
+ip address 200.136.17.230 255.255.255.252
+ipv6 address 2001:DB8:CAFE:17F2::1/112
+no shutdown
+end
+write
+
+========================
+
+# Configuração Roteador Itapejara D’Oeste
+enable
+configure terminal
+hostname r-ita-ldl
+ipv6 unicast-routing
+ip route 200.136.17.0 255.255.255.192 200.136.17.238
+ip route 200.136.17.64 255.255.255.224 200.136.17.233
+ip route 200.136.17.228 255.255.255.252 200.136.17.233
+ip route 200.136.17.96 255.255.255.224 200.136.17.242
+ip route 200.136.17.224 255.255.255.252 200.136.17.238
+ip route 200.136.17.229 255.255.255.255 200.136.17.238
+ipv6 route 2001:DB8:CAFE:1700::/64 2001:DB8:CAFE:17F1::1
+ipv6 route 2001:DB8:CAFE:1701::/64 2001:DB8:CAFE:17F3::1
+ipv6 route 2001:DB8:CAFE:1702::/64 2001:DB8:CAFE:17F4::2
+ipv6 route 2001:DB8:CAFE:17F0::/112 2001:DB8:CAFE:17F1::1
+ipv6 route 2001:DB8:CAFE:17F2::/112 2001:DB8:CAFE:17F3::1
+
+interface s0/0/0
+description Enlace ITA–PB
+ip address 200.136.17.237 255.255.255.252
+ipv6 address 2001:DB8:CAFE:17F1::2/112
+no shutdown
+
+interface s0/0/1
+description Enlace ITA–FB (DCE)
+ip address 200.136.17.234 255.255.255.252
+ipv6 address 2001:DB8:CAFE:17F3::2/112
+clock rate 56000
+no shutdown
+
+interface fa0/1
+description Enlace ITA–DV
+ip address 200.136.17.241 255.255.255.252
+ipv6 address 2001:DB8:CAFE:17F4::1/112
+no shutdown
+end
+write
+
+========================
+
+# Configuração Roteador Vitorino
+enable
+configure terminal
+hostname r-vit-ldl
+ipv6 unicast-routing
+ip route 200.136.17.0 255.255.255.192 200.136.17.225
+ip route 200.136.17.64 255.255.255.224 200.136.17.230
+ip route 200.136.17.96 255.255.255.224 200.136.17.230
+ip route 200.136.17.234 255.255.255.255 200.136.17.230
+//
+ip route 200.136.17.0 255.255.255.192 200.136.17.241
+ip route 200.136.17.97 255.255.255.255 200.136.17.225
+ip route 200.136.17.233 255.255.255.255 200.136.17.230
+ip route 200.136.17.234 255.255.255.255 200.136.17.225
+ip route 200.136.17.237 255.255.255.255 200.136.17.225
+ip route 200.136.17.241 255.255.255.255 200.136.17.225
+ip route 200.136.17.242 255.255.255.255 200.136.17.225
+//
+
+ipv6 route 2001:DB8:CAFE:1700::/64 2001:DB8:CAFE:17F0::1
+ipv6 route 2001:DB8:CAFE:1700::/64 2001:DB8:CAFE:17F2::1
+ipv6 route 2001:DB8:CAFE:1701::/64 2001:DB8:CAFE:17F2::1
+ipv6 route 2001:DB8:CAFE:1702::/64 2001:DB8:CAFE:17F2::1
+ipv6 route 2001:DB8:CAFE:17F1::/112 2001:DB8:CAFE:17F2::1
+ipv6 route 2001:DB8:CAFE:17F3::/112 2001:DB8:CAFE:17F2::1
+ipv6 route 2001:DB8:CAFE:17F4::/112 2001:DB8:CAFE:17F2::1
+
+interface s0/0/0
+description Enlace VIT–FB
+ip address 200.136.17.229 255.255.255.252
+ipv6 address 2001:DB8:CAFE:17F2::2/112
+clock rate 56000
+no shutdown
+
+interface s0/0/1
+description Enlace VIT–PB (DCE)
+ip address 200.136.17.226 255.255.255.252
+ipv6 address 2001:DB8:CAFE:17F0::2/112
+clock rate 56000
+no shutdown
+end
+write
+
+========================
+
+# Configuração Roteador Dois Vizinhos
+enable
+configure terminal
+hostname r-dv-ldl
+ipv6 unicast-routing
+ip route 200.136.17.0 255.255.255.192 200.136.17.241
+ip route 200.136.17.64 255.255.255.224 200.136.17.241
+ip route 200.136.17.225 255.255.255.255 200.136.17.241
+ip route 200.136.17.226 255.255.255.255 200.136.17.241
+ip route 200.136.17.229 255.255.255.255 200.136.17.241
+ip route 200.136.17.230 255.255.255.255 200.136.17.241
+ip route 200.136.17.233 255.255.255.255 200.136.17.241
+ip route 200.136.17.224 255.255.255.252 200.136.17.241
+ip route 200.136.17.228 255.255.255.252 200.136.17.241
+ip route 200.136.17.232 255.255.255.252 200.136.17.241
+ip route 200.136.17.234 255.255.255.255 200.136.17.241
+ip route 200.136.17.236 255.255.255.252 200.136.17.241
+
+ipv6 route 2001:DB8:CAFE:1700::/64 2001:DB8:CAFE:17F4::1
+ipv6 route 2001:DB8:CAFE:1701::/64 2001:DB8:CAFE:17F4::1
+ipv6 route 2001:DB8:CAFE:17F0::/112 2001:DB8:CAFE:17F4::1
+ipv6 route 2001:DB8:CAFE:17F1::/112 2001:DB8:CAFE:17F4::1
+ipv6 route 2001:DB8:CAFE:17F2::/112 2001:DB8:CAFE:17F4::1
+ipv6 route 2001:DB8:CAFE:17F3::/112 2001:DB8:CAFE:17F4::1
+
+interface fa0/0
+description LAN Dois Vizinhos
+ip address 200.136.17.97 255.255.255.224
+ipv6 address 2001:DB8:CAFE:1702::1/64
+ipv6 address FE80::1 link-local
+no shutdown
+
+interface fa0/1
+description Enlace ITA–DV
+ip address 200.136.17.242 255.255.255.252
+ipv6 address 2001:DB8:CAFE:17F4::2/112
+no shutdown
+end
+write
+
+
+Configurar DHCPv6
+conf t
+interface FastEthernet0/0
+ipv6 nd other-config-flag
+end
+wr
+
+
+=============== SEGURANÇA ============================
+
+enable
+configure terminal 
+enable secret @dmin-lucas
+
+enable
+configure terminal
+service password-encryption 
+security  passwords min-length  10
+login block-for 120 attempts 3 within  60
+line console 0
+password @Cons-lucas
+login
+exec-timeout 5
+
+enable
+configure terminal
+banner motd #
+
+--------------------------------------------------------------------------
+|                                                                        |
+|                          Roteador de Pato branco [r-pb-ldl]            |
+|                                                                        |
+|               ATENO Acesso Restrito a pessoas autorizadas!             |
+|                                                                        |
+|  Administrador: Lucas Santos de Lucca (lucaslucca@alunos.utfpr.edu.br) |
+|                                                                        |
+--------------------------------------------------------------------------
+
+
+enable
+configure terminal
+line vty 0 15
+exec-timeout 5
+login local
+transport input ssh 
+
+enable
+configure terminal
+ip domain-name lucas.lucca.com.br
+crypto key generate rsa general-keys modulus 1024
+username lucas secret ssh@Network1ng
+
+no cmd:
+ping 200.136.17.1
+ssh -l lucas 200.136.17.1
+
+
+enable
+configure terminal
+interface fa0/0
+ipv6 nd other-config-flag 
+
+2001:db8:acad:1::3
+
+enable
+configure terminal
+enable secret @dmin-lucas
+service password-encryption
+security passwords min-length 10
+login block-for 120 attempts 3 within 60
+line console 0
+password @Cons-lucas
+login
+exec-timeout 5
+ip domain-name lucas.lucca.com.br
+crypto key generate rsa general-keys modulus 1024
+username lucas secret ssh@Network1ng
+line vty 0 15
+exec-timeout 5
+login local
+transport input ssh
+banner motd #
+
+--------------------------------------------------------------------------
+|                                                                        |
+|                          Roteador de Pato branco [r-pb-ldl]            |
+|                                                                        |
+|               ATENCAO Acesso Restrito a pessoas autorizadas!           |
+|                                                                        |
+|  Administrador: Lucas Santos de Lucca (lucaslucca@alunos.utfpr.edu.br) |
+|                                                                        |
+--------------------------------------------------------------------------
+
+#
+end
+write
+
+
+
+
+enable
+configure terminal
+enable secret @dmin-lucas
+service password-encryption
+security passwords min-length 10
+login block-for 120 attempts 3 within 60
+line console 0
+password @Cons-lucas
+login
+exec-timeout 5
+ip domain-name lucas.lucca.com.br
+crypto key generate rsa general-keys modulus 1024
+username lucas secret ssh@Network1ng
+line vty 0 15
+exec-timeout 5
+login local
+transport input ssh
+banner motd #
+--------------------------------------------------------------------------
+|                                                                        |
+|                      Switch da LAN Dois Vizinhos [sw-dv-ldl]           |
+|                                                                        |
+|               ATENCAO: Acesso restrito a pessoas autorizadas!          |
+|                                                                        |
+|  Administrador: Lucas Santos de Lucca (lucaslucca@alunos.utfpr.edu.br) |
+|                                                                        |
+--------------------------------------------------------------------------
+#
+end
+write
+
